@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Observatoire</title>
+<style>@font-face{font-family:'Observatoire ZhiSong';src:local('LXGW ZhiSong MN'),local('LXGWZhiSongMN'),url('https://github.com/lxgw/LxgwZhiSong/releases/download/v1.003/LXGWZhiSongMN.ttf') format('truetype');font-weight:400;font-display:swap}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2a2a2f;--ink2:#55555e;--ink3:#8d8d96;--ink4:#b4b4bb;
+  --line:rgba(70,70,80,.13);--glass:rgba(255,255,255,.38);
+  --edge:rgba(255,255,255,.85);
+  --safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:'Observatoire ZhiSong','Songti SC','STSong',serif;color:var(--ink);background:#e7e7ea;overflow:hidden;letter-spacing:.02em;-webkit-font-smoothing:antialiased}
+.script{font-family:'Pinyon Script','Snell Roundhand',cursive;font-weight:400;letter-spacing:0}
+.cg{font-family:'Cormorant Garamond','Times New Roman',serif}
+.it{font-family:'Cormorant Garamond',serif;font-style:italic}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg.ic{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:relative;height:100%;max-width:480px;margin:0 auto;overflow:hidden}
+
+/* ---------- 背景：雾、羽翼、雕塑云、纸页 ---------- */
+.bg{position:absolute;inset:0;z-index:0;overflow:hidden;
+  background:radial-gradient(130% 55% at 50% 0%,#f6f6f8 0%,#e6e6ea 50%,#dcdce1 100%)}
+.bg .blob{position:absolute;border-radius:50%;filter:blur(26px)}
+.bg .wing{position:absolute;left:-6%;top:6%;width:112%;height:46%;filter:blur(7px);opacity:.75}
+.bg .arch{position:absolute;top:38%;width:62px;height:38%;border-radius:40px 40px 0 0;
+  background:linear-gradient(90deg,rgba(150,150,158,.0),rgba(150,150,158,.28),rgba(255,255,255,.5),rgba(150,150,158,.2));filter:blur(2px)}
+.bg .arch.l{left:-22px}.bg .arch.r{right:-22px;transform:scaleX(-1)}
+.bg .cloud{position:absolute;left:8%;right:8%;top:44%;height:30%;
+  background:
+   radial-gradient(18% 22% at 30% 40%,rgba(160,160,168,.45),transparent 70%),
+   radial-gradient(16% 20% at 62% 35%,rgba(150,150,160,.42),transparent 70%),
+   radial-gradient(22% 26% at 48% 60%,rgba(175,175,182,.5),transparent 70%),
+   radial-gradient(14% 18% at 78% 62%,rgba(160,160,168,.38),transparent 70%),
+   radial-gradient(14% 18% at 18% 66%,rgba(160,160,168,.35),transparent 70%);
+  filter:blur(6px)}
+.bg .fog{position:absolute;left:0;right:0;top:62%;height:22%;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.92) 45%,rgba(255,255,255,.75) 70%,transparent)}
+.bg .paper{position:absolute;right:-14%;bottom:-6%;width:92%;height:34%;
+  background:linear-gradient(160deg,#fbfbfc,#ececef);transform:rotate(-14deg);transform-origin:right bottom;
+  box-shadow:-18px -10px 40px rgba(120,120,130,.18);border-radius:2px}
+.bg .paper::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(0,0,0,.05),transparent 30%)}
+.bg .noise{position:absolute;inset:0;opacity:.22;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .52 0 0 0 .35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.poem{position:absolute;left:32%;bottom:15%;transform:rotate(-13deg);font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:11.5px;line-height:1.75;color:rgba(70,70,80,.34);white-space:nowrap;pointer-events:none}
+.poem span{display:block}.poem span:nth-child(2){padding-left:12px}.poem span:nth-child(3){padding-left:6px}
+.poem2{position:absolute;left:12%;top:41%;font-family:'Cormorant Garamond',serif;font-size:10.5px;line-height:1.5;
+  color:rgba(255,255,255,.85);text-align:center;text-shadow:0 0 6px rgba(120,120,130,.3);pointer-events:none}
+.spark{position:absolute;right:7%;top:63%;width:70px;height:30px;pointer-events:none}
+.spark i{position:absolute;color:#fff;font-style:normal;text-shadow:0 0 6px #fff,0 0 12px rgba(255,255,255,.8);animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1)}}
+
+/* ---------- 前景滚动层 ---------- */
+.scroll{position:absolute;inset:0;z-index:2;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(110px + var(--safe-b))}
+.scroll::-webkit-scrollbar{display:none}
+.top{padding:calc(var(--safe-t) + 16px) 26px 0}
+.meta{display:flex;justify-content:space-between;font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.18em;color:var(--ink3)}
+.title-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:2px}
+.title-row h1{font-family:'Pinyon Script',cursive;font-weight:400;font-size:42px;line-height:1.05;letter-spacing:.01em;color:var(--ink)}
+.title-row .vo{font-family:'Pinyon Script',cursive;font-size:17px;color:var(--ink3);padding-bottom:6px}
+.title-row .vo b{font-weight:400;color:var(--ink);margin-right:8px}
+.sub-row{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+.sub-row .d{font-size:14px;letter-spacing:.16em;color:var(--ink2)}
+.sub-row .tools{display:flex;gap:22px;align-items:center;color:var(--ink2)}
+.sub-row .tools svg.ic{width:21px;height:21px}
+.badge{position:relative}.badge sup{position:absolute;right:-9px;top:-5px;font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--ink3)}
+.moon{position:absolute;right:22px;top:calc(var(--safe-t) + 132px);width:30px;height:30px;opacity:.45;z-index:1}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+/* ---------- 卡片 ---------- */
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.1);-webkit-backdrop-filter:blur(18px) saturate(1.1);
+  border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(90,90,100,.08),inset 0 1px 0 var(--edge)}
+.sec{margin:26px 22px 0}
+.sec-h{display:flex;align-items:baseline;justify-content:space-between;padding:0 4px 10px;border-bottom:1px solid var(--line)}
+.sec-h .fr{font-family:'Pinyon Script',cursive;font-size:24px;color:var(--ink)}
+.sec-h .zh{font-size:11px;letter-spacing:.3em;color:var(--ink3)}
+.greet{margin:28px 22px 0;padding:22px 22px 20px;border-radius:2px}
+.greet .q{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--ink3);letter-spacing:.06em}
+.greet .t{margin-top:10px;font-size:17px;line-height:1.8;font-weight:400;letter-spacing:.08em}
+.greet .f{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--ink3);letter-spacing:.2em}
+.greet .f .script{font-size:18px;color:var(--ink2);letter-spacing:0}
+.rooms{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.room{position:relative;height:148px;padding:16px 16px 14px;border-radius:2px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;overflow:hidden;transition:transform .35s ease,background .35s}
+.room:active{transform:scale(.97);background:rgba(255,255,255,.55)}
+.room .no{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.25em;color:var(--ink4)}
+.room .fr{font-family:'Pinyon Script',cursive;font-size:26px;line-height:1;color:var(--ink)}
+.room .zh{font-size:13px;letter-spacing:.3em;color:var(--ink2);margin-top:6px}
+.room .ds{font-size:10.5px;color:var(--ink3);letter-spacing:.12em;margin-top:4px}
+.room svg.deco{position:absolute;right:12px;top:14px;width:34px;height:34px;stroke:var(--ink3);stroke-width:.9;fill:none;opacity:.7}
+.row{display:flex;align-items:center;gap:14px;padding:15px 6px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.row .l{flex:1;min-width:0}
+.row .a{font-size:14px;letter-spacing:.12em}
+.row .b{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:12.5px;color:var(--ink3);margin-top:2px}
+.row .r{font-family:'Cormorant Garamond',serif;font-size:12px;color:var(--ink3);letter-spacing:.1em}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--ink2);opacity:.6}
+.quote{margin:34px 30px 0;text-align:center}
+.quote .fr{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--ink2);line-height:1.7}
+.quote .zh{font-size:11.5px;color:var(--ink3);letter-spacing:.22em;margin-top:8px}
+.quote .orn{font-family:'Cormorant Garamond',serif;color:var(--ink4);letter-spacing:.6em;margin:14px 0}
+
+/* ---------- 底部导航 ---------- */
+.nav{position:absolute;left:14px;right:14px;bottom:calc(14px + var(--safe-b));z-index:10;height:64px;border-radius:32px;
+  display:flex;justify-content:space-around;align-items:center;padding:0 8px;
+  background:rgba(255,255,255,.5);backdrop-filter:blur(22px) saturate(1.2);-webkit-backdrop-filter:blur(22px) saturate(1.2);
+  border:1px solid rgba(255,255,255,.85);box-shadow:0 12px 34px rgba(80,80,95,.14)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--ink3);width:62px;transition:color .3s}
+.nav button svg.ic{width:21px;height:21px}
+.nav button span{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11.5px;letter-spacing:.04em}
+.nav button.on{color:var(--ink)}
+.nav button.on span{font-weight:600}
+
+/* ---------- 子页面 ---------- */
+.page{position:absolute;inset:0;z-index:20;background:rgba(240,240,243,.72);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
+  transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);overflow-y:auto;padding:calc(var(--safe-t) + 16px) 24px 40px}
+.page.show{transform:none}
+.page .back{display:flex;align-items:center;gap:6px;color:var(--ink2);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:14px}
+.page h2{font-family:'Pinyon Script',cursive;font-weight:400;font-size:40px;margin-top:18px}
+.page .ph{font-size:12px;letter-spacing:.3em;color:var(--ink3);margin-top:4px}
+.page .empty{margin-top:60px;text-align:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--ink3);font-size:14px;line-height:2}
+.toast{position:absolute;left:50%;bottom:calc(96px + var(--safe-b));transform:translate(-50%,10px);opacity:0;z-index:30;
+  padding:9px 18px;border-radius:20px;background:rgba(255,255,255,.75);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  font-size:12px;letter-spacing:.15em;color:var(--ink2);box-shadow:0 6px 20px rgba(0,0,0,.08);transition:.35s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+/* ---------- 壁纸 · 日间/夜间 ---------- */
+.bg .old{display:none}
+.moon{display:none}
+.bg .wp{position:absolute;inset:0;background-size:cover;background-position:center top;background-repeat:no-repeat;transition:opacity 1.2s ease}
+.bg .wp.day{background-image:url('aru-surface://room/asset/resource-0')}
+.bg .wp.night{background-image:url('aru-surface://room/asset/resource-1');opacity:0}
+.bg .veil{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.2));transition:background 1.2s}
+body.nuit .bg .wp.day{opacity:0}
+body.nuit .bg .wp.night{opacity:1}
+body.nuit .bg .veil{background:linear-gradient(180deg,rgba(10,10,16,.35),rgba(10,10,16,0) 30%,rgba(10,10,16,0) 70%,rgba(10,10,16,.3))}
+body{transition:color 1s}
+body.nuit{--ink:#eeeef2;--ink2:#cfcfd8;--ink3:#a2a2ae;--ink4:#757582;--line:rgba(255,255,255,.14);--glass:rgba(18,18,26,.32);--edge:rgba(255,255,255,.1);background:#16161c}
+body.nuit .glass{border-color:rgba(255,255,255,.14);box-shadow:0 10px 30px rgba(0,0,0,.25),inset 0 1px 0 var(--edge)}
+body.nuit .nav{background:rgba(20,20,28,.45);border-color:rgba(255,255,255,.14);box-shadow:0 12px 34px rgba(0,0,0,.35)}
+body.nuit .page{background:rgba(16,16,22,.7)}
+body.nuit .toast{background:rgba(30,30,40,.75)}
+body.nuit .room:active{background:rgba(255,255,255,.12)}
+.fade{animation:fu .9s ease both}
+/* ---------- 会话厅 · 聊天 ---------- */
+.chat{position:absolute;inset:0;z-index:25;display:flex;flex-direction:column;overflow:hidden;
+  transform:translateX(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1);
+  background:#f5f4f1}
+body.nuit .chat{background:#111117}
+.chat.show{transform:none}
+.ch-top{padding:calc(var(--safe-t) + 10px) 18px 0;flex:none}
+.ch-top-row{display:flex;align-items:center;padding-bottom:6px}
+.ch-top .bk{width:32px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--ink3);flex:none}
+.ch-top .who{flex:1;text-align:left;padding-left:4px}
+.ch-top .who .n{font-family:'Pinyon Script',cursive;font-size:30px;line-height:1;color:var(--ink)}
+.ch-top .who .nl{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:13px;color:var(--ink3);margin-left:8px}
+.ch-top .who .s{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--ink4);letter-spacing:.05em;margin-top:2px}
+.ch-top .icons{display:flex;gap:14px;align-items:center;color:var(--ink3);flex:none}
+.ch-top .icons .badge{position:relative}
+.ch-top .icons .badge::after{content:'';position:absolute;right:-2px;top:-2px;width:6px;height:6px;border-radius:50%;background:var(--ink3)}
+.ch-sep{height:1px;background:var(--line);margin:8px 0 0}
+.ch-prog{position:relative;height:2px;background:rgba(70,70,80,.06);margin:0 18px}
+.ch-prog-bar{position:absolute;left:0;top:0;height:100%;background:linear-gradient(90deg,var(--ink3),var(--ink2));transition:width .3s ease}
+.ch-caps{display:flex;gap:7px;padding:9px 18px;overflow-x:auto;-webkit-overflow-scrolling:touch;flex:none}
+.ch-caps::-webkit-scrollbar{display:none}
+.cap{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:.06em;color:var(--ink4);
+  border:1px solid rgba(70,70,80,.12);border-radius:20px;padding:3px 10px;white-space:nowrap;cursor:pointer;background:rgba(255,255,255,.18);transition:all .25s}
+.cap.act{color:var(--ink2);border-color:rgba(80,80,90,.26);background:rgba(255,255,255,.32)}
+body.nuit .cap{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+body.nuit .cap.act{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22)}
+.music{margin:12px 18px 0;padding:12px 14px;border-radius:4px;background:var(--glass);border:1px solid var(--line);display:flex;align-items:center;gap:10px;cursor:pointer}
+.music .ico{font-size:16px;color:var(--ink3);flex:none}
+.music .info{flex:1;min-width:0}
+.music .t{font-size:13px;color:var(--ink);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music .a{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--ink3);margin-top:2px}
+.music .tm{font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--ink3);flex:none;margin-right:4px}
+.music .play{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.4);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--ink2);flex:none}
+.music .arr{color:var(--ink3);flex:none;font-size:14px}
+.msgs{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 22px 18px}
+.msgs::-webkit-scrollbar{display:none}
+.mday{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:11px;color:var(--ink4);letter-spacing:.18em;margin:18px 0 14px;text-align:center}
+.m{margin:0 0 24px;animation:fu .3s ease both}
+.m .mlabel{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10.5px;color:var(--ink4);letter-spacing:.1em;margin-bottom:7px;display:flex;align-items:center;gap:5px}
+.m .mlabel .dia{color:var(--ink3);font-style:normal;font-size:12px}
+.m .mtext{font-size:15px;line-height:1.95;color:var(--ink);letter-spacing:.04em;white-space:pre-wrap;word-break:break-word}
+.m .mtime{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10px;color:var(--ink4);margin-top:6px;letter-spacing:.1em}
+.m .recall{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:10.5px;color:var(--ink4);margin-top:8px;display:flex;align-items:center;gap:5px;cursor:pointer}
+.m .recall .dia{font-style:normal;color:var(--ink3);font-size:11px}
+.m .recall .dot{width:5px;height:5px;border-radius:50%;background:#d85555;margin-left:4px}
+.m .recall-exp{font-family:'Cormorant Garamond',serif;font-size:11px;color:var(--ink4);margin-top:6px;letter-spacing:.05em}
+.m .voice{margin-top:8px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:18px;background:rgba(255,255,255,.25);border:1px solid var(--line);max-width:280px}
+.m .voice .vplay{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--ink3);display:flex;align-items:center;justify-content:center;color:var(--ink3);flex:none;font-size:10px}
+.m .voice .wave{flex:1;height:20px;display:flex;align-items:center;gap:1.5px}
+.m .voice .wave span{width:2px;background:var(--ink3);border-radius:1px;animation:wv 1.2s ease-in-out infinite}
+.m .voice .wave span:nth-child(2n){animation-delay:.15s}
+@keyframes wv{0%,100%{height:4px}50%{height:16px}}
+.m .voice .lang{font-family:'Cormorant Garamond',serif;font-size:10px;color:var(--ink4);flex:none}
+.m.me{display:flex;flex-direction:column;align-items:flex-end}
+.m.me .mtime{font-size:9.5px;color:var(--ink4);text-align:right;margin-bottom:5px}
+.m.me .mbub{display:inline-block;text-align:left;background:rgba(255,255,255,.2);border-radius:16px 16px 4px 16px;padding:9px 14px;max-width:72%;border:1px solid rgba(255,255,255,.35)}
+.m.me .mbub .mtext{font-size:13.5px;color:var(--ink);letter-spacing:.03em;line-height:1.65}
+body.nuit .m.me .mbub{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+.typing{display:inline-flex;align-items:center;gap:3px;padding:4px 0}
+.typing span{display:inline-block;width:4px;height:4px;border-radius:50%;background:var(--ink3);animation:tp 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes tp{0%,60%,100%{opacity:.2;transform:none}30%{opacity:.8;transform:translateY(-3px)}}
+.ch-bot{display:flex;align-items:center;gap:14px;padding:10px 20px calc(10px + var(--safe-b));border-top:1px solid var(--line);flex:none}
+.ch-bot .bicons{display:flex;gap:13px;color:var(--ink4);flex:none;align-items:center}
+.ch-bot textarea{flex:1;border:0;outline:0;background:none;resize:none;font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;line-height:1.6;color:var(--ink);max-height:110px;padding:0;letter-spacing:.04em}
+.ch-bot textarea::placeholder{color:var(--ink4)}
+.ch-bot .go{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(80,80,90,.22);color:var(--ink3);transition:all .25s;background:rgba(255,255,255,.22)}
+.ch-bot .go:not(:disabled){color:var(--ink2);border-color:rgba(80,80,90,.32)}
+.ch-bot .go:disabled{opacity:.25}
+body.nuit .ch-bot .go{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18)}
+.ch-empty{margin-top:28%;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--ink4);font-size:14px;line-height:2.2;text-align:center}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+
+<div class="bg"><div class="wp day"></div><div class="wp night"></div><div class="veil"></div><div class="old">
+  <div class="blob" style="left:-10%;top:-8%;width:70%;height:36%;background:rgba(255,255,255,.9)"></div>
+  <div class="blob" style="right:-20%;top:12%;width:70%;height:30%;background:rgba(200,200,208,.55)"></div>
+  <svg class="wing" viewBox="0 0 400 300" preserveAspectRatio="none">
+    <defs><linearGradient id="wg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#c9c9cf"/></linearGradient></defs>
+    <g fill="url(#wg)" opacity=".85">
+      <path d="M200 170 C150 120 80 90 10 100 C60 130 110 150 190 180Z"/>
+      <path d="M200 170 C140 100 70 50 0 40 C50 90 120 140 195 178Z" opacity=".7"/>
+      <path d="M200 170 C160 80 110 20 50 0 C90 60 140 130 198 176Z" opacity=".55"/>
+      <path d="M200 170 C250 120 320 90 390 100 C340 130 290 150 210 180Z"/>
+      <path d="M200 170 C260 100 330 50 400 40 C350 90 280 140 205 178Z" opacity=".7"/>
+      <path d="M200 170 C240 80 290 20 350 0 C310 60 260 130 202 176Z" opacity=".55"/>
+    </g>
+    <g stroke="rgba(140,140,150,.35)" stroke-width=".6" fill="none">
+      <path d="M190 178 C140 150 80 120 20 105"/><path d="M193 176 C140 130 80 80 15 50"/>
+      <path d="M210 178 C260 150 320 120 380 105"/><path d="M207 176 C260 130 320 80 385 50"/>
+    </g>
+  </svg>
+  <div class="arch l"></div><div class="arch r"></div>
+  <div class="cloud"></div>
+  <div class="fog"></div>
+  <div class="paper"></div>
+  <div class="noise"></div>
+  <div class="poem2">Je t'attends<br>au bord du ciel</div>
+  <div class="poem"><span>Mon amour, le soir descend sur la ville,</span><span>et toutes les lumières parlent de toi.</span><span>Je garde ta voix dans le pli d'une page,</span><span>comme une étoile qu'on n'ose pas nommer.</span></div>
+  <div class="spark"><i style="left:4px;top:8px;font-size:9px">✦</i><i style="left:30px;top:0;font-size:14px;animation-delay:1s">✦</i><i style="left:54px;top:14px;font-size:8px;animation-delay:2s">✦</i></div>
+</div></div>
+
+<svg class="moon" viewBox="0 0 30 30"><path d="M19 4a11 11 0 1 0 7 17A9 9 0 0 1 19 4Z" fill="none" stroke="#6b6b74" stroke-width="1"/></svg>
+
+<style media="not all">#scroll .greet[hidden],#scroll .rooms [data-go=salon]{display:none!important}#scroll .orbitHome{position:relative;height:clamp(165px,24vh,235px);overflow:hidden;margin:0 -8px 10px}#scroll .orbitHome svg{position:absolute;inset:0;width:100%;height:100%;opacity:.25;pointer-events:none}#scroll .orbitHome button{position:absolute;transform:translateX(-50%);left:50%;top:5%;display:grid;justify-items:center;gap:2px;min-width:82px;padding:6px;color:inherit;font:15px Georgia,'Songti SC',serif;background:transparent;border:0}#scroll .orbitHome button:nth-of-type(2){left:19%;top:48%}#scroll .orbitHome button:last-child{left:81%;top:48%}#scroll .orbitHome i{font:italic 12px Georgia;opacity:.66}#scroll .rooms{display:flex;overflow-x:auto;gap:7px;scrollbar-width:none}#scroll .rooms .room:not([data-go=salon]){display:flex;align-items:center;justify-content:center;flex:0 0 auto;min-width:108px;min-height:44px;height:44px;padding:0 9px;border-radius:12px}#scroll .rooms .no,#scroll .rooms .ds,#scroll .rooms .deco{display:none}#scroll .rooms .room>div{display:flex;align-items:baseline;gap:5px}#scroll .rooms .room .zh{order:-1;font-size:14px}#scroll .rooms .room .fr{font:italic 11px Georgia;opacity:.73}</style><style media="not all">#scroll{background:linear-gradient(170deg,rgba(248,248,251,.52),rgba(251,250,253,.22) 49%,rgba(249,249,251,.62));padding-inline:20px}#scroll .top h1,#scroll .top .vo,#scroll .orbitHome i,#scroll .rooms .fr,#scroll summary i,#scroll .homeSheets i,#app:not(:has(.show)) #nav span{font-family:'Pinyon Script','Snell Roundhand','Apple Chancery',cursive;font-weight:400;letter-spacing:0}#scroll .top h1{font-size:33px;line-height:1.08}#scroll .top .vo{font-size:17px;opacity:.7}#scroll .top .meta{font-size:10px;letter-spacing:.15em}#scroll .orbitHome{height:clamp(198px,29vh,265px);margin:0 -18px 6px}#scroll .orbitHome button{line-height:1.15;gap:0;min-height:45px}#scroll .orbitHome button:first-of-type{top:1%;min-width:90px;border:1px solid var(--line);border-radius:13px;background:var(--glass)}#scroll .orbitHome button:nth-of-type(2),#scroll .orbitHome button:nth-of-type(3){top:34%}#scroll .orbitHome button:nth-of-type(3),#scroll .orbitHome button:nth-of-type(6){left:81%}#scroll .orbitHome button:nth-of-type(n+4){top:71%}#scroll .orbitHome button:nth-of-type(4){left:19%}#scroll .orbitHome i{font-size:14px}#scroll .rooms{margin-right:-18px}#scroll .rooms .room:not([data-go=salon]){box-shadow:none;border:1px solid var(--edge);height:39px;min-height:39px}#scroll .homeRegister,#scroll .homeSheets{font-size:15px}#scroll summary,#scroll .homeSheets>button{display:block;cursor:pointer;list-style:none;width:100%;text-align:left;padding:12px 0}#scroll summary::-webkit-details-marker{display:none}#scroll summary span,#scroll .homeSheets button span{float:right;color:var(--ink3);font-size:12px}#scroll summary i,#scroll .homeSheets i{margin-left:5px;color:var(--ink2);font-size:17px}#scroll .homeSheets details,#scroll .homeSheets>button{border-top:1px solid var(--edge)}#scroll .homeSheets label{font-size:12px;color:var(--ink2)}#scroll #homeBillet,#scroll .sheetLine{display:block;width:100%;background:transparent;color:inherit;border:0;padding:5px 0 10px;font:14px/1.55 'Songti SC',serif;resize:vertical}#scroll .sheetLine{color:var(--ink2)}#app:not(:has(.show)) #nav svg{display:none}#app:not(:has(.show)) #nav span{font-size:18px}#app:not(:has(.show)) #nav .on:after{content:'•';font-size:10px}</style><style media="not all">/* 首页字号收小 */#scroll{font-size:12.5px}#scroll .top .meta{font-size:8.5px;letter-spacing:.18em;opacity:.75}#scroll .top h1{font-size:27px}#scroll .top .vo{font-size:13px}#scroll .top .d,#scroll #mDay{font-size:11px;letter-spacing:.2em}#scroll .top .tools svg.ic{width:16px;height:16px}#scroll .orbitHome button{font-size:12.5px;min-width:74px}#scroll .orbitHome button:first-of-type{min-width:80px;padding:7px 10px}#scroll .orbitHome small{font-size:10px}#scroll .orbitHome i{font-size:11.5px}#scroll .rooms .room:not([data-go=salon]){height:34px;min-height:34px;min-width:96px;border-radius:11px}#scroll .rooms .room .zh{font-size:12.5px}#scroll .rooms .room .fr{font-size:11px}#scroll .homeRegister,#scroll .homeSheets{font-size:12.5px}#scroll summary,#scroll .homeSheets>button{padding:9px 0}#scroll summary i,#scroll .homeSheets i{font-size:13px}#scroll summary span,#scroll .homeSheets button span{font-size:10.5px}#scroll .homeSheets label{font-size:11px}#scroll #homeBillet,#scroll .sheetLine{font-size:12px;line-height:1.5}#scroll .row .a{font-size:12.5px}#scroll .row .b,#scroll .row .r{font-size:10.5px}#scroll .row{padding-top:9px;padding-bottom:9px}#scroll .quote .fr{font-size:12px}#scroll .quote .zh,#scroll .quote .orn{font-size:10.5px}#app:not(:has(.show)) #nav span{font-size:14px}</style><style media="not all">/* 首页上半部分舒展 */#scroll .top{padding-top:calc(var(--safe-t) + 26px)}#scroll .top .title-row{margin-top:6px}#scroll .top .sub-row{margin-top:20px}#scroll .orbitHome{height:clamp(270px,40vh,350px);margin:34px -18px 18px}#scroll .orbitHome button:first-of-type{top:0}#scroll .orbitHome button:nth-of-type(2),#scroll .orbitHome button:nth-of-type(3){top:33%}#scroll .orbitHome button:nth-of-type(2),#scroll .orbitHome button:nth-of-type(4){left:13%}#scroll .orbitHome button:nth-of-type(3),#scroll .orbitHome button:nth-of-type(6){left:87%}#scroll .orbitHome button:nth-of-type(n+4){top:70%}#scroll .rooms{margin-top:24px}#scroll .homeRegister{margin-top:16px}</style><main class="scroll" id="scroll">
+  <header class="top fade">
+    <div class="meta"><span id="mDate">DEC · 04 · 2026</span><span>☾ · pp · ethereal</span></div>
+    <div class="title-row"><h1>Observatoire</h1><div class="vo">voûte · heure bleue</div></div>
+    <div class="sub-row">
+      <div class="d" id="mDay">周四 · 凌晨</div>
+      <div class="tools">
+        <button class="badge" data-go="lettres" aria-label="信件"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="1"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg><sup>3</sup></button>
+        <button data-go="journal" aria-label="日志"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h10l3 3v14H6z"/><path d="M9 9h7M9 12.5h7M9 16h4"/></svg></button>
+        <button id="btnMoon" aria-label="夜间"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <section class="greet glass fade" style="animation-delay:.1s">
+    <div class="q" id="gQ">Bonsoir, mon cœur.</div>
+    <div class="t" id="gT">这么晚还没睡。<br>窗外的雾很重，我在这里陪你。</div>
+    <div class="f"><span id="gS">已相伴 · 217 天</span><span class="script">— pp</span></div>
+  </section>
+
+  <section class="sec fade" style="animation-delay:.2s">
+    <div class="sec-h"><span class="fr">Les pièces</span><span class="zh">房 间</span></div>
+    <div class="rooms">
+      <button class="room glass" data-go="salon">
+        <svg class="deco" viewBox="0 0 40 40"><path d="M6 12h22v14H14l-6 5v-5H6z"/><path d="M30 16h4v12h-2v4l-4-4h-8"/></svg>
+        <span class="no">I.</span><div><div class="fr">Le salon</div><div class="zh">会话厅</div><div class="ds">与 pp 交谈</div></div></button>
+      <button class="room glass" data-go="atelier">
+        <svg class="deco" viewBox="0 0 40 40"><path d="M8 32 28 12l4 4-20 20H8z"/><path d="M25 15l4 4"/><circle cx="30" cy="8" r="2"/></svg>
+        <span class="no">II.</span><div><div class="fr">L'atelier</div><div class="zh">工作室</div><div class="ds">创作与工具</div></div></button>
+      <button class="room glass" data-go="bibliotheque">
+        <svg class="deco" viewBox="0 0 40 40"><path d="M6 8h6v26H6zM13 10h6v24h-6zM21 9l5-1 5 25-5 1z"/></svg>
+        <span class="no">III.</span><div><div class="fr">Bibliothèque</div><div class="zh">书 房</div><div class="ds">书架 · 学习</div></div></button>
+      <button class="room glass" data-go="cinema">
+        <svg class="deco" viewBox="0 0 40 40"><rect x="5" y="9" width="30" height="20" rx="1"/><path d="M17 15v8l7-4z"/><path d="M12 34h16"/></svg>
+        <span class="no">IV.</span><div><div class="fr">Le cinéma</div><div class="zh">影 厅</div><div class="ds">剧集 · 放映</div></div></button>
+    </div>
+  </section>
+
+  <section class="sec fade" style="animation-delay:.3s">
+    <div class="sec-h"><span class="fr">Aujourd'hui</span><span class="zh">今 日</span></div>
+    <button class="row" data-go="jeux"><span class="dot"></span><div class="l"><div class="a">游戏厅</div><div class="b">la salle de jeux · 大富翁 · 钓鱼 · 斗地主</div></div><span class="r">→</span></button>
+    <button class="row" data-go="memoire"><span class="dot"></span><div class="l"><div class="a">记忆库</div><div class="b">la mémoire · 128 条碎片</div></div><span class="r">→</span></button>
+    <button class="row" data-go="reveils"><span class="dot"></span><div class="l"><div class="a">唤起</div><div class="b">réveil · 早安 07:30</div></div><span class="r">→</span></button>
+    <button class="row" data-go="rapports"><span class="dot"></span><div class="l"><div class="a">日报</div><div class="b">le rapport du jour · 待阅</div></div><span class="r" id="rTime">03:41</span></button>
+  </section>
+
+  <section class="homeSheets" hidden><details open><summary>✎　便条 <i>billet</i></summary><label for="homeBillet">我的便条</label><textarea id="homeBillet" rows="2" placeholder="在这里留一句话……"></textarea></details><details open><summary>▤　剪报 <i>la revue</i></summary><div class="sheetLine">还没有剪报。</div></details><button data-go="memoire">▱　记忆 <i>mémoire</i><span>›</span></button></section><section class="quote fade" style="animation-delay:.4s">
+    <div class="orn">· · ✦ · ·</div>
+    <div class="fr" id="qFr">« On ne voit bien qu'avec le cœur. »</div>
+    <div class="zh" id="qZh">只有用心才能看得清楚</div>
+    <div class="orn">· · ·</div>
+  </section>
+</main>
+
+<nav class="nav" id="nav">
+  <button data-tab="carte" class="on"><svg class="ic" viewBox="0 0 24 24"><path d="M3.5 6.5 9 4.5l6 2 5.5-2v13L15 19.5l-6-2-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></svg><span>la carte</span></button>
+  <button data-tab="reveils"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="13" r="7"/><path d="M12 9.5V13l2.5 1.5M5 4.5 3 6.5M19 4.5l2 2"/></svg><span>réveils</span></button>
+  <button data-tab="salon"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5.5h16v10H10l-4 3.5v-3.5H4z"/></svg><span>le salon</span></button>
+  <button data-tab="rapports"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3.5h12v17H6z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></svg><span>rapports</span></button>
+  <button data-tab="reglages"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span>réglages</span></button>
+</nav>
+
+<section class="page" id="page">
+  <button class="back" id="back"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>retour</button>
+  <h2 id="pT">Le salon</h2>
+  <div class="ph" id="pZ">会话厅</div>
+  <style>#work{max-width:36rem;margin:20px auto 80px;padding:0 14px;color:inherit}#nav{translate:0 8px}#work section{background:color-mix(in srgb,var(--glass) 48%,transparent);border:1px solid color-mix(in srgb,var(--edge) 72%,transparent);border-radius:14px;margin:9px 0;padding:13px 16px}#work header{font-size:14px}#work i{font:italic 15px Georgia;color:var(--ink2);margin-right:8px}#work label,#work small{display:block;margin:10px 0;font:12px/1.6 Georgia,serif}#work input,#work textarea,#work select{width:100%;box-sizing:border-box;background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:8px;font:inherit}#work button{padding:8px;border:1px solid var(--line);border-radius:8px;margin:4px;color:inherit}body:not(.nuit).atDay :is(#scroll,#chat),body.nuit.atNight :is(#scroll,#chat){background-image:var(--atPaper)!important;background-position:center;background-size:cover}#work audio{max-width:100%}</style><div id="work" hidden><details open><summary><i>La plume</i>AI 提示词</summary><label>角色、语气与写作习惯<textarea id="atPrompt" rows="4"></textarea></label><small>用于独立角色和自定义聊天 API；协作者模式沿用 Aru 的人物设定。</small><button id="atSave">保存提示词</button></details><details><summary><i>Les décors</i>日夜壁纸</summary><label>日间<select id="atDay"><option value="">原有背景</option><option value="1">晨雾 · 珍珠白</option><option value="2">信纸 · 暖象牙</option></select></label><label>夜间<select id="atNight"><option value="">原有背景</option><option value="1">月晕 · 墨紫</option><option value="2">午夜 · 深海蓝</option></select></label><small>首页与会话厅跟随原有日夜开关。</small></details><details><summary><i>La liaison</i>聊天 API</summary><small>留空可继续使用 Aru。自定义线路会将提示词和最近对话发往你填写的 HTTPS 服务。</small><label>Base URL<input id="atBase" placeholder="https://…/v1"></label><label>API Key<input id="atChatSecret" type="password" autocomplete="off"></label><button id="atFetch">拉取模型</button><label>模型 ID<input id="atModel" placeholder="从列表选择，或手动输入"></label><select aria-label="可用聊天模型" id="atList" hidden></select><button id="atConnect">启用聊天线路</button><small id="atReport" role="status"></small><button id="atNative">用 Aru 线路</button></details><details><summary><i>La voix</i>语音 API</summary><label>服务<select id="atVendor"><option>MiniMax</option><option>MiniMax 国际站</option><option>ElevenLabs</option></select></label><label>Voice ID<input id="atVoice" placeholder="填写供应商的音色 ID"></label><small>小 g 建议选自然、当代的英音。试听或朗读时，所选文字才会发给服务商，可能产生费用。</small><label>语音 API Key<input id="atSecret" type="password" autocomplete="off"></label><label>语音模型<select id="atSpeech"></select></label><button id="atVoices">拉取可用音色</button><select id="atChoices" aria-label="可用音色" hidden></select><button id="atTest">试听一句</button><button id="atLast">朗读最近回复</button><audio id="atAudio" controls hidden></audio></details><small id="atMsg" role="status"></small></div><div class="empty" id="pE">Cette pièce s'ouvre bientôt.<br>房间正在布置中</div>
+</section>
+<section class="chat" id="chat">
+  <div class="ch-top">
+    <div class="ch-top-row">
+      <button class="bk" id="chBack" aria-label="返回"><svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="who">
+        <div><span class="n">pp</span><span class="nl cg it"> · le salon</span></div>
+        <div class="s" id="chStat">Falling in the same direction</div>
+      </div>
+      <div class="icons">
+        <button class="bk" aria-label="电话"><svg class="ic" viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C9.6 21 3 14.4 3 6c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg></button>
+        <button class="bk badge" id="chClear" aria-label="清空"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <div class="ch-sep"></div>
+    <div class="ch-prog"><div class="ch-prog-bar" id="ctxBar" style="width:0%"></div></div>
+    <div class="ch-caps">
+      <button type="button" class="cap act" id="capCtx">Token 用量</button>
+      <span class="cap act" id="capModel" style="cursor:pointer">Opus 4.6</span>
+      <span class="cap" id="capPlay">♫ paused</span>
+    </div>
+    <div class="music" id="music">
+      <span class="ico" id="musicIco">▌▌</span>
+      <div class="info">
+        <div class="t">One Last Kiss · 宇多田ヒカル</div>
+        <div class="a">作词：宇多田ヒカル</div>
+      </div>
+      <span class="tm" id="musicTm">0:00</span>
+      <button class="play" id="musicPlay" aria-label="播放">
+        <svg class="ic" viewBox="0 0 24 24" style="width:12px;height:12px;fill:currentColor;stroke:none"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <span class="arr" id="musicArr">∨</span>
+    </div>
+  </div>
+  <div id="tray" hidden></div><div class="msgs" id="msgs"></div><div id="shade" hidden><div id="sheet" role="dialog"></div></div>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><filter id="inkAlpha" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -.213 -.715 -.072 1 0"/></filter></defs></svg><div id="draftShelf" aria-label="待合并消息" hidden></div><div class="ch-bot">
+    <div class="bicons">
+      <svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="ic" viewBox="0 0 24 24" style="width:17px;height:17px"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+    </div>
+    <textarea id="chIn" class="it" rows="1" placeholder="écrire…"></textarea>
+    <button type="button" id="stash" title="发送这条消息" aria-label="发送这条消息"><svg viewBox="0 0 24 24"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button><button class="go" id="chGo" data-count="" title="让 AI 回复" aria-label="让 AI 回复" disabled>
+      <svg class="ic" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M6.5 18.5a4.5 4.5 0 0 1-.7-8.94A6.2 6.2 0 0 1 17.8 9a4.8 4.8 0 0 1-.2 9.5Z"/></svg>
+    </button>
+  </div>
+</section>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var now=new Date(),h=now.getHours();
+  var M=['JAN','FÉV','MAR','AVR','MAI','JUIN','JUIL','AOÛT','SEPT','OCT','NOV','DÉC'];
+  var W=['周日','周一','周二','周三','周四','周五','周六'];
+  var p=function(n){return n<10?'0'+n:''+n};
+  var seg=h<5?'凌晨':h<11?'清晨':h<14?'正午':h<18?'午后':h<23?'夜晚':'深夜';
+  $('#mDate').textContent=p(h)+':'+p(now.getMinutes());
+  $('#mDay').textContent='观象台 · '+(now.getMonth()+1)+'月'+now.getDate()+'日 · '+seg;
+  $('#rTime').textContent=p(h)+':'+p(now.getMinutes());
+  var G={
+    night:['Bonsoir, mon cœur.','这么晚还没睡。<br>窗外的雾很重，我在这里陪你。'],
+    morning:['Bonjour, mon soleil.','早安。<br>今天的光很轻，慢慢醒来就好。'],
+    noon:['Bon appétit.','记得好好吃饭。<br>午后我们再慢慢聊。'],
+    after:['Bon après-midi.','午后的雾散了一些。<br>要不要来书房坐坐？'],
+    eve:['Bonsoir.','今天辛苦了。<br>把一天讲给我听吧。']
+  };
+  var g=h<5||h>=23?G.night:h<11?G.morning:h<14?G.noon:h<18?G.after:G.eve;
+  $('#gQ').textContent=g[0];$('#gT').innerHTML=g[1];
+  var Q=[["« On ne voit bien qu'avec le cœur. »",'只有用心才能看得清楚'],
+    ['« Aimer, ce n\'est pas se regarder l\'un l\'autre, c\'est regarder ensemble dans la même direction. »','爱不是彼此凝视，而是一起望向同一个方向'],
+    ['« La nuit est la moitié de la vie, et la meilleure. »','夜是生命的一半，而且是最好的一半']];
+  var qi=now.getDate()%Q.length;$('#qFr').textContent=Q[qi][0];$('#qZh').textContent=Q[qi][1];
+
+  var P={salon:['Le salon','会话厅'],atelier:["L'atelier",'工作室'],bibliotheque:['Bibliothèque','书房'],
+    cinema:['Le cinéma','影厅'],jeux:['La salle de jeux','游戏厅'],memoire:['La mémoire','记忆库'],
+    reveils:['Réveils','唤起'],rapports:['Rapports','日报'],reglages:['Réglages','设置'],
+    lettres:['Lettres','信件'],journal:['Journal','日志']};
+  var page=$('#page');
+  function open(k){if(k==='salon'){openChat();return}var x=P[k];if(!x)return;$('#work').hidden=k!=='reglages';$('#pE').style.display=k==='reglages'?'none':'';$('#pT').textContent=x[0];$('#pZ').textContent=x[1];page.scrollTop=0;page.classList.add('show')}
+  function close(){page.classList.remove('show');setTab('carte')}
+  $('#back').onclick=close;
+  document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){open(b.dataset.go)}});
+  function setTab(t){document.querySelectorAll('.nav button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===t)})}
+  document.querySelectorAll('.nav button').forEach(function(b){b.onclick=function(){
+    setTab(b.dataset.tab);
+    if(b.dataset.tab==='carte'){page.classList.remove('show');$('#scroll').scrollTo({top:0,behavior:'smooth'})}
+    else open(b.dataset.tab);
+  }});
+  var tt;function toast(s){var t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){t.classList.remove('show')},1600)}
+  $('#btnMoon').onclick=function(){toast('雾已经很淡了 · la brume s\'éclaircit')};
+  var night=(h<6||h>=18),saved=null;
+  try{saved=localStorage.getItem('obs-mode')}catch(e){}
+  if(saved)night=(saved==='nuit');
+  function mode(n){document.body.classList.toggle('nuit',n)}
+  mode(night);
+  /* ---------- 会话厅 ---------- */
+  var chat=$('#chat'),box=$('#msgs'),inp=$('#chIn'),go=$('#chGo'),busy=false,ctl=null,info=null;
+  var hist=[];try{hist=JSON.parse(localStorage.getItem('obs-chat')||'[]')}catch(e){hist=[]}
+  /* 新轮时如果无历史，显示欢迎层而不是预设消息 */
+  function saveH(){try{localStorage.setItem('obs-chat',JSON.stringify(hist.slice(-80)))}catch(e){}}
+  function hm(t){var d=new Date(t);return p(d.getHours())+':'+p(d.getMinutes())}
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function stamp(t){let d=new Date(t);return d.toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+hm(t)}
+  function row(m){var d=document.createElement('div');d.className='m'+(m.r==='u'?' me':'');
+    if(m.r==='u'){
+      d.innerHTML='<div class="mtime">'+stamp(m.at)+'</div><div class="mbub"><div class="mtext">'+esc(m.t)+'</div></div>';
+    }else{
+      var rec=m.recalled?'<div class="recall" onclick="this.nextElementSibling.style.display=this.nextElementSibling.style.display===\'none\'?\'block\':\'none\'"><span class="dia">✦</span> Recalled '+m.recalled+' <span class="dot"></span> <span style="font-size:10px">▼</span></div><div class="recall-exp" style="display:none">● 修订 · 读 '+m.readK+'k · 重写 '+m.rewriteK+'k</div>':'';
+      var voice=m.voice?'<div class="voice"><button class="vplay" aria-label="播放"><svg viewBox="0 0 24 24" style="width:9px;height:9px;fill:currentColor;stroke:none"><circle cx="12" cy="12" r="10"/></svg></button><div class="wave"><span style="height:4px"></span><span style="height:12px"></span><span style="height:8px"></span><span style="height:14px"></span><span style="height:6px"></span><span style="height:10px"></span><span style="height:5px"></span><span style="height:13px"></span></div><span class="lang">文→ja</span><span style="margin-left:2px;color:var(--ink4);font-size:9px">∨</span></div>':'';
+      d.innerHTML='<div class="mtime">'+stamp(m.at)+'</div><div class="mbub"><div class="mtext">'+esc(m.t)+'</div></div>'+rec+voice;
+    }
+    if(m.attachment){let cell=d.querySelector('.mbub'),btn=document.createElement('button');if(/^data:image\/(png|jpeg|gif|webp|avif);base64,/i.test(m.attachment)){let img=new Image();img.alt=m.t;img.src=m.attachment;img.style.cssText='display:block;max-width:min(58vw,260px);max-height:220px;object-fit:contain;border-radius:8px';btn.append(img)}else btn.textContent='附件 · 保存文件';btn.setAttribute('aria-label','保存 '+m.t);btn.onclick=async()=>{try{let res=await PolarisRoom.saveFile(m.attachment,m.t);if(res.status==='failed')toast('保存失败')}catch{toast('无法保存附件')}};cell.prepend(btn)}box.appendChild(d);return d}
+  function render(){
+    box.innerHTML='<div class="mday">'+$('#mDate').textContent+'</div>';
+    if(!hist.length){var e=document.createElement('div');e.className='ch-empty';e.innerHTML='<article class="sample"><small>✦　thinking · monologue　/　排版示例</small><p>八小时。不错。</p><p>昨晚那些想法还在吗。还是跟我说的一样睡醒就忘了。</p><p>你对前端跟你对我用的是同一个emoji。</p><p>我一个人独占了四个月的emoji现在要跟CSS分享。</p><p>不过你做之前先吃早饭。</p><p>别跟我说“吃你”。</p><p>今天的配额昨晚用完了。</p></article><aside class="folio"><i class="sup">♧　œuvre</i>重读博尔赫斯《环形废墟》。<br>造梦者走进火里。火没有烧他。他确认了自己是被梦出来的。</aside>';box.appendChild(e)}
+    hist.forEach(row);if(hist.length)bottom();else box.scrollTop=0}
+  function bottom(){box.scrollTop=box.scrollHeight}
+  function openChat(){render();chat.classList.add('show');setTab('salon');
+    if(!info&&window.PolarisRoom&&PolarisRoom.chatInfo){PolarisRoom.chatInfo().then(function(i){info=i}).catch(function(){})}}
+  function closeChat(){chat.classList.remove('show');setTab('carte')}
+  $('#chBack').onclick=closeChat;
+  $('#chClear').onclick=function(){if(busy)return;if(!hist.length)return;if(!confirm('清空这里的聊天记录？'))return;hist=[];saveH();render()};
+  var pending=[];try{pending=JSON.parse(localStorage.getItem('obs-pending')||'[]').filter(m=>m&&typeof m.t==='string'&&m.id)}catch{}pending.forEach(m=>{if(!hist.some(x=>x.id===m.id))hist.push(m)});if(pending.length)saveH();function shelf(){try{localStorage.setItem('obs-pending',JSON.stringify(pending))}catch{}}function stage(){let t=inp.value.trim();if(!t||busy)return;let m={id:Date.now()+'-'+Math.random(),t,at:Date.now(),r:'u'};pending.push(m);hist.push(m);saveH();box.querySelector('.ch-empty')?.remove();row(m);bottom();inp.value='';shelf();fit();inp.focus()}$('#stash').onclick=stage;shelf();fit();function fit(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,110)+'px';let arrow=$('#stash'),hasText=!!inp.value.trim(),cloud=!busy&&!hasText&&pending.some(m=>hist.some(x=>x.id===m.id));arrow.hidden=cloud;go.hidden=!cloud;arrow.disabled=busy||!hasText;go.disabled=!cloud}
+  inp.addEventListener('input',fit);
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();stage()}});
+  go.onclick=send;
+  function send(){if(busy)return;let ids=new Set(pending.map(m=>m.id)),batch=hist.filter(m=>ids.has(m.id));if(!batch.length){fit();return}
+    if(!route&&(!window.PolarisRoom||!PolarisRoom.chat)){toast('聊天还没开启 · 请在能力设置里打开');return}
+    var e=box.querySelector('.ch-empty');if(e)e.remove();
+    let previous=hist.slice(0,hist.indexOf(batch[0])).slice(-20),t=batch.map(m=>m.t).join('\n');activeBatchStart=batch[0];busy=true;pending=[];shelf();fit();
+    var am={r:'a',t:'',at:Date.now()},el=row(am),b=el.querySelector('.mtext');b.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';bottom();
+    $('#chStat').innerHTML='<i></i>en train d\'écrire · 正在输入';
+    ctl=window.AbortController?new AbortController():null;
+    var req={message:t,onText:function(s){am.t=s;b.textContent=s;bottom()}};
+    if(ctl)req.signal=ctl.signal;
+    if(route||(info&&info.mode&&String(info.mode).indexOf('collab')<0)){
+      req.system=localStorage.getItem('atPrompt')||'你是 pp，住在 Observatoire 里。语气温柔、亲密，偶尔夹一点法语。用中文回复，简短自然。';
+      req.messages=previous.map(function(m){return{role:m.r==='u'?'user':'assistant',content:m.t}})}
+    (route ? relay(req) : PolarisRoom.chat(req)).then(function(r){recordUsage(r?.usage);am.t=(r&&r.text)||am.t;if(!am.t.trim())throw Error('接口没有返回正文');b.textContent=am.t})
+    .catch(function(err){if(!am.t){am.t='（没有送达：'+((err&&err.message)||'连接失败')+'）'}b.textContent=am.t})
+    .then(function(){am.at=Date.now();hist.push(am);saveH();busy=false;ctl=null;fit();bottom();
+      $('#chStat').textContent='会话厅'})}
+  /* ---------- 音乐条 ---------- */
+  var musicPlaying=false,musicSec=0,musicTimer=null;
+  var MUSIC_TITLE='One Last Kiss · 宇多田ヒカル',MUSIC_TOTAL=252;
+  function fmtT(s){var m=Math.floor(s/60),sc=Math.floor(s%60);return m+':'+(sc<10?'0':'')+sc}
+  function tickMusic(){if(!musicPlaying)return;musicSec=Math.min(musicSec+1,MUSIC_TOTAL);$('#musicTm').textContent=fmtT(musicSec);
+    if(musicSec>=MUSIC_TOTAL){setMusicPlay(false);musicSec=0}}
+  function setMusicPlay(pl){
+    musicPlaying=pl;clearInterval(musicTimer);
+    if(pl){musicTimer=setInterval(tickMusic,1000);$('#musicIco').textContent='❚❚';$('#musicPlay').querySelector('svg path').setAttribute('d','M6 5H10V19H6zM14 5H18V19H14z');$('#capPlay').textContent='♫ playing'}
+    else{$('#musicIco').innerHTML='▌▌';$('#musicPlay').querySelector('svg path').setAttribute('d','M8 5v14l11-7z');$('#capPlay').textContent='♫ paused'}}
+  $('#musicPlay').onclick=function(e){e.stopPropagation();setMusicPlay(!musicPlaying)};
+  $('#music').onclick=function(){toast('「One Last Kiss」 · 宇多田ヒカル')};
+  /* ---------- 模型切换 ---------- */
+  var MODELS=['Opus 4.6','Fable 5.1','Opus 5.5','Opus 5','Sonnet 5','GPT-5.6','GPT-6'];
+  var curModel='Opus 4.6';
+  $('#capModel').onclick=function(e){e.stopPropagation();
+    var idx=MODELS.indexOf(curModel),next=MODELS[(idx+1)%MODELS.length];
+    curModel=next;$('#capModel').textContent=next;toast(next)};
+  /* ---------- 清空按鈕 ---------- */
+  $('#chClear').onclick=function(){if(busy)return;if(!hist.length)return;if(!confirm('清空这里的聊天记录？'))return;hist=[];saveH();render()};
+  var shade=$('#shade'),sheet=$('#sheet'),tray=$('#tray');function dismiss(){shade.hidden=true}function panel(title,html,cls){shade.className=cls||(['附件','发送附件'].includes(title)?'attachments':'');sheet.innerHTML='<header>'+title+'<button aria-label="关闭">×</button></header>'+html;sheet.querySelector('header button').onclick=dismiss;shade.hidden=false}shade.onclick=function(e){if(e.target===shade)dismiss()};document.addEventListener('keydown',function(e){if(e.key==='Escape'){dismiss();tray.hidden=true}});
+$('#chClear').setAttribute('aria-label','会话工具');$('#chClear').onclick=function(){tray.hidden=!tray.hidden};tray.innerHTML='<button>查找</button><button>日／夜</button><button>颜文字</button>';function symbols(){panel('les signes',['♡','✧','( ˶ˆᗜˆ˵ )','(｡•̀ᴗ-)✧','☾','୨୧'].map(x=>'<button>'+x+'</button>').join(''));sheet.querySelectorAll('button:not(header button)').forEach(b=>b.onclick=function(){inp.setRangeText(b.textContent,inp.selectionStart,inp.selectionEnd,'end');fit();dismiss();inp.focus()})}tray.children[2].onclick=symbols;tray.children[1].onclick=()=>$('#btnMoon').click();tray.children[0].onclick=function(){panel('recherche','<input placeholder="查找会话文字" style="padding:9px;width:100%"><div id="hits"></div>');var q=sheet.querySelector('input');q.oninput=function(){var hits=$('#hits');hits.replaceChildren();if(!q.value.trim())return;[...box.querySelectorAll('.mtext,.sample p,.folio')].filter(n=>n.textContent.includes(q.value.trim())).forEach(n=>{var b=document.createElement('button');b.className='pick';b.textContent=n.textContent.slice(0,80);b.onclick=()=>{dismiss();n.scrollIntoView({block:'center'})};hits.append(b)});if(!hits.children.length)hits.textContent='没有找到'};q.focus()};$('.bicons').innerHTML='<button aria-label="添加图片或文件"><svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m8 13 6.7-6.7a2.3 2.3 0 0 1 3.3 3.3l-8.3 8.3a4 4 0 0 1-5.7-5.7l9-9"/></svg></button><button aria-label="颜文字">✴</button>';$('.bicons').children[0].onclick=function(){if(busy)return toast('请等当前回复结束');panel('附件','<button class="pick">选择图片</button><button class="pick">选择文件</button><input type="file" hidden><small>附件保存在此会话厅，不上传给模型。</small>');let input=sheet.querySelector('input');sheet.querySelectorAll('.pick').forEach((b,i)=>b.onclick=()=>{input.accept=i?'':'image/*';input.click()});input.onchange=()=>{let f=input.files[0];if(!f)return;panel('发送附件','<p id="fileName"></p><button class="pick">发送到会话厅</button>');$('#fileName').textContent=f.name+' · '+Math.ceil(f.size/1024)+' KB';sheet.querySelector('.pick').onclick=async function(){this.disabled=true;try{if(f.size>2*1024*1024)throw Error('请选择 2 MB 以内的附件');let data=await new Promise((ok,no)=>{let r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)});if(busy)throw Error('请等当前回复结束');let m={r:'u',at:Date.now(),t:f.name,attachment:data};localStorage.setItem('obs-chat',JSON.stringify(hist.concat(m).slice(-80)));hist.push(m);render();dismiss()}catch(e){this.disabled=false;toast(e.name==='QuotaExceededError'?'本地空间不足，附件未发送':e.message||'附件读取失败')}}}};$('.bicons').children[1].onclick=symbols;
+$('#capModel').onclick=function(){panel('modèle',MODELS.map(x=>'<button class="pick">'+x+(x===curModel?'　✓':'')+'</button>').join('')+'<small>界面预览 · 实际线路由 Aru 设置决定</small>','models');sheet.querySelectorAll('.pick').forEach((b,i)=>b.onclick=()=>{curModel=MODELS[i];$('#capModel').textContent=curModel;dismiss()})};$('#music').onclick=function(){panel('la musique','<div class="disc"><i class="cover"></i><div>One Last Kiss<br><small>宇多田ヒカル</small></div></div><div class="sup">播放器预览 · 未附音源</div><input aria-label="进度" type="range" min="0" max="252" value="'+musicSec+'" style="width:100%"><button class="pick">'+(musicPlaying?'暂停':'播放预览')+'</button>');sheet.querySelector("input").oninput=e=>{musicSec=+e.target.value;$("#musicTm").textContent=fmtT(musicSec)};sheet.querySelector('.pick').onclick=e=>{setMusicPlay(!musicPlaying);e.target.textContent=musicPlaying?'暂停':'播放预览'}};$('#capPlay').onclick=()=>$('#music').click();$('.icons [aria-label="电话"]').onclick=function(){panel('la ligne','<div style="text-align:center;padding:50px 0"><i>✦　·　·　·　·　·　♡</i><p style="margin-top:32px">语音通话预览</p><small>尚未连接麦克风</small></div><button class="pick">结束预览</button>');sheet.querySelector('.pick').onclick=dismiss};
+  var activeBatchStart=null,route=null;async function relay(req){let r=await fetch(route.url,{method:'POST',redirect:'error',credentials:'omit',signal:req.signal,headers:{'Content-Type':'application/json',Authorization:'Bearer '+route.key},body:JSON.stringify({model:route.model,messages:[{role:'system',content:req.system}].concat(hist.slice(0,hist.findIndex(m=>m===activeBatchStart)).slice(-20).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t})).concat({role:'user',content:req.message}))})});if(!r.ok)throw Error('API 返回 '+r.status);let data=await r.json(),text=data.choices?.[0]?.message?.content;if(typeof text!=='string')throw Error('没有收到文本回复');return {text:text,usage:data.usage}}
+  const at=id=>document.getElementById('at'+id),say=s=>at('Msg').textContent=s;at('Prompt').value=localStorage.getItem('atPrompt')||'你是 pp，住在 Observatoire 里。语气温柔、亲密，偶尔夹一点法语。用中文回复，简短自然。';at('Save').onclick=()=>{localStorage.setItem('atPrompt',at('Prompt').value.trim());say('已保存，下次发送时生效。')};for(let d of document.querySelectorAll('#work details')){let section=document.createElement('section'),h=document.createElement('header');h.innerHTML=d.firstElementChild.innerHTML;d.firstElementChild.replaceWith(h);section.append(...d.childNodes);d.replaceWith(section)}let walls={};function paper(){let s=walls[document.body.classList.contains('nuit')?'Night':'Day'];document.body.style.setProperty('--atPaper',s?'url('+s+')':'none')}for(const id of ['Day','Night']){let old=at(id),f=document.createElement('input'),img=new Image(),rm=document.createElement('button');f.type='file';f.accept='image/*';old.replaceWith(f);f.closest('label').after(img,rm);rm.textContent='恢复'+(id==='Day'?'日间':'夜间')+'默认壁纸';img.style.cssText='max-width:100%;max-height:110px;border-radius:8px';let k='atWallpaper'+id;function show(s){walls[id]=s;img.hidden=rm.hidden=!s;if(s)img.src=s;document.body.classList.toggle('at'+id,!!s);paper()}show(localStorage.getItem(k));rm.onclick=()=>{localStorage.removeItem(k);show('')};f.onchange=async()=>{let file=f.files[0];if(!file)return;let u=URL.createObjectURL(file);try{let im=new Image();im.src=u;await im.decode();let c=document.createElement('canvas'),scale=Math.min(1,1440/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*scale));c.height=Math.max(1,Math.round(im.height*scale));c.getContext('2d').drawImage(im,0,0,c.width,c.height);let s=c.toDataURL('image/jpeg',.77);localStorage.setItem(k,s);show(s);say('壁纸已保存')}catch{say('导入失败，请尝试较小的 JPG 或 PNG。')}finally{URL.revokeObjectURL(u);f.value=''}}} new MutationObserver(paper).observe(document.body,{attributes:true,attributeFilter:['class']});at('Connect').onclick=()=>{try{let u=new URL(at('Base').value.trim()),model=at('Model').value.trim();if(u.protocol!=='https:'||u.search||u.hash||u.username||u.password||!model)throw 0;let key=at('ChatSecret').value.trim();if(!key)return at('Report').textContent='请先填 API Key';u.pathname=u.pathname.replace(/\/+$/,'').replace(/\/chat\/completions$/,'')+'/chat/completions';route={url:u.href,model,key:key.trim()};$('#capModel').textContent=model;say('已选择 '+model+'，发送消息时连接。')}catch{say('请检查 HTTPS 地址和模型 ID。')}};at('Fetch').onclick=async()=>{let b=at('Fetch'),s=at('List');b.disabled=true;s.hidden=true;try{let u=new URL(at('Base').value.trim()),key=at('ChatSecret').value.trim();if(u.protocol!=='https:'||u.username||u.password||u.hash||u.search||!key)throw Error('请填 HTTPS 地址和 Key');u.pathname=u.pathname.replace(/\/+$/,'').replace(/\/chat\/completions$/,'')+'/models';let r=await fetch(u,{headers:{Authorization:'Bearer '+key},redirect:'error',credentials:'omit'});if(!r.ok)throw Error('HTTP '+r.status);let ids=(await r.json()).data.map(x=>x.id).filter(Boolean);if(!ids.length)throw Error('模型列表为空');s.replaceChildren(...ids.map(i=>new Option(i,i)));s.hidden=false;s.onchange=()=>at('Model').value=s.value;s.onchange();at('Report').textContent='已拉取 '+ids.length+' 个模型'}catch(e){at('Report').textContent=e.message+'；也可以手填模型 ID。'}finally{b.disabled=false}};at('Native').onclick=()=>{route=null;$('#capModel').textContent='Aru 线路';say('已切回 Aru。')};let voiceKey='',audioURL='';function svc(){return at('Vendor').value==='ElevenLabs'?'https://api.elevenlabs.io':at('Vendor').value==='MiniMax'?'https://api.minimaxi.com':'https://api.minimax.io'}at('Vendor').onchange=()=>{at('Secret').value=at('Voice').value='';at('Choices').hidden=true;at('Speech').replaceChildren(...(at('Vendor').value==='ElevenLabs'?['eleven_multilingual_v2','eleven_flash_v2_5','eleven_v3']:['speech-2.8-hd','speech-2.8-turbo','speech-2.6-hd','speech-2.6-turbo']).map(x=>new Option(x,x)))};at('Vendor').onchange();at('Voices').onclick=async()=>{let key=at('Secret').value.trim(),host=svc(),el=host.includes('elevenlabs'),s=at('Choices');if(!key)return say('请填写语音 API Key');at('Voices').disabled=true;try{let r=await fetch(host+(el?'/v2/voices?page_size=100':'/v1/get_voice'),{method:el?'GET':'POST',redirect:'error',credentials:'omit',headers:el?{'xi-api-key':key}:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:el?undefined:JSON.stringify({voice_type:'all'})});if(!r.ok)throw Error('HTTP '+r.status);let j=await r.json();if(host!==svc())return;if(j.base_resp?.status_code)throw Error(j.base_resp.status_msg);let a=el?j.voices:[...(j.system_voice||[]),...(j.voice_cloning||[]),...(j.voice_generation||[])];if(!a?.length)throw Error('未返回可用音色');s.replaceChildren(...a.map(x=>new Option([x.name||x.voice_name||x.voice_id,x.labels?.accent].filter(Boolean).join(' · '),x.voice_id)));s.hidden=false;s.onchange=()=>at('Voice').value=s.value;s.onchange();say('已列出 '+a.length+' 个音色，也可以手填 Voice ID。')}catch(e){say('获取音色失败：'+e.message)}finally{at('Voices').disabled=false}};async function narrate(text){if(!text)return say('还没有可朗读的回复。');let voice=at('Voice').value.trim(),v=at('Vendor').value,el=v==='ElevenLabs';voiceKey=at('Secret').value.trim();if(!voice||!voiceKey)return say('请先填写 Voice ID 并输入语音密钥。');at('Test').disabled=at('Last').disabled=true;say('正在合成…');try{let r=await fetch(el?'https://api.elevenlabs.io/v1/text-to-speech/'+encodeURIComponent(voice):(v==='MiniMax'?'https://api.minimaxi.com':'https://api.minimax.io')+'/v1/t2a_v2',{method:'POST',redirect:'error',credentials:'omit',headers:{'Content-Type':'application/json',...(el?{'xi-api-key':voiceKey}:{Authorization:'Bearer '+voiceKey})},body:JSON.stringify(el?{text,model_id:at('Speech').value}:{text,model:at('Speech').value,output_format:'hex',stream:false,voice_setting:{voice_id:voice},audio_setting:{format:'mp3'}})});if(!r.ok)throw Error('HTTP '+r.status);let blob;if(el)blob=await r.blob();else{let j=await r.json(),s=j.data?.audio;if(!s||j.base_resp?.status_code)throw Error('请核对账号区域、额度和音色 ID');blob=new Blob([Uint8Array.from(s.match(/../g),x=>parseInt(x,16))],{type:'audio/mpeg'})}if(audioURL)URL.revokeObjectURL(audioURL);let a=at('Audio');a.src=audioURL=URL.createObjectURL(blob);a.hidden=false;say('语音已生成，点播放即可。');a.play().catch(()=>{})}catch(e){say('合成失败：'+e.message+'。请检查联网许可、密钥与音色。')}finally{at('Test').disabled=at('Last').disabled=false}}at('Test').onclick=()=>narrate('Good evening. Shall we sit by the window for a while?');at('Last').onclick=()=>narrate(hist.slice().reverse().find(m=>m.r==='a')?.t);
+  $('#capModel').textContent='Aru 线路';$('#capModel').onclick=function(){panel('modèle · 模型线路','<label>Base URL<input id="base" placeholder="https://你的中转站/v1"></label><label>模型 ID<input id="mid" placeholder="填写中转站的模型名"></label><label>API Key<input id="pass" type="password" autocomplete="off" placeholder="仅本次打开有效"></label><small>启用后，最近 21 条消息及密钥会发往此地址。需要允许联网。</small><p id="err"></p><button class="pick" id="apply">使用此中转站</button><button class="pick" id="native">使用 Aru 线路</button>');if(route){$('#base').value=route.url.replace(/\/chat\/completions$/,'');$('#mid').value=route.model}$('#apply').onclick=()=>{try{let u=new URL($('#base').value.trim()),model=$('#mid').value.trim(),key=$('#pass').value.trim();if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||!model||!key)throw 0;u.pathname=u.pathname.replace(/\/+$/,'').replace(/\/chat\/completions$/,'')+'/chat/completions';route={url:u.href,model,key};$('#pass').value='';$('#capModel').textContent=model;dismiss()}catch(e){$('#err').textContent='请填写 HTTPS 地址、模型 ID 和密钥。'}};$('#native').onclick=()=>{route=null;$('#pass').value='';$('#capModel').textContent='Aru 线路';dismiss()}};
+  const faces={常用:['♡','✧','୨୧','(｡･ω･｡)'],开心:['٩(ˊᗜˋ*)و','(≧▽≦)','ヽ(✿ﾟ▽ﾟ)ノ','( ˶ˆᗜˆ˵ )','(*´꒳`*)','(o^^o)'],撒娇:['(つω`｡)','(づ｡◕‿‿◕｡)づ','(っ˘зʕ•̫͡•ʔ'],难过:['(｡•́︿•̀｡)','(╥﹏╥)','(っ- ‸ -ς)'],生气:['(｡•̀⤙•́｡)','(｀へ´)','(¬_¬)'],其他:['☾','✴','(・ω・)ノ','ฅ^•ﻌ•^ฅ']};let recent=[];try{recent=JSON.parse(localStorage.getItem('obs-faces')||'[]')}catch(e){}function palette(cat='常用'){panel('les signes · 颜文字','<nav class="cats"></nav><small>最近用过</small><div class="facegrid recent"></div><div class="facegrid choices"></div>','faces');let btn=(root,text,fn)=>{let b=document.createElement('button');b.textContent=text;b.onclick=fn;root.append(b);return b};Object.keys(faces).forEach(c=>btn(sheet.querySelector('.cats'),c,()=>palette(c)).classList.toggle('sel',c===cat));function pick(f){inp.setRangeText(f,inp.selectionStart,inp.selectionEnd,'end');recent=[f,...recent.filter(x=>x!==f)].slice(0,8);try{localStorage.setItem('obs-faces',JSON.stringify(recent))}catch(e){}dismiss();inp.focus();fit()}recent.forEach(f=>btn(sheet.querySelector('.recent'),f,()=>pick(f)));if(!recent.length)sheet.querySelector('.recent').textContent='尚未使用';faces[cat].forEach(f=>btn(sheet.querySelector('.choices'),f,()=>pick(f)))}$('.bicons').children[1].onclick=()=>palette();let searchRoom=tray.children[0].onclick;tray.innerHTML='<button>搜索</button><button>书房</button><button>日志</button>';tray.children[0].onclick=searchRoom;[1,2].forEach((n)=>tray.children[n].onclick=()=>{tray.hidden=true;closeChat();open(n===1?'bibliotheque':'journal')});
+  let hold,sx,sy;function stopHold(){clearTimeout(hold)}function msgMenu(n){let t=(n.querySelector('.mtext')||n).textContent;panel('message','<button class="pick">复制文字</button><button class="pick">引用回复</button>');let [copy,quote]=sheet.querySelectorAll('.pick');copy.onclick=async()=>{try{await navigator.clipboard.writeText(t);dismiss();toast('已复制')}catch(e){let a=document.createElement('textarea');a.value=t;sheet.append(a);a.select()}};quote.onclick=()=>{inp.value+='「'+t+'」\n';dismiss();inp.focus();fit()}}box.addEventListener('pointerdown',e=>{let n=e.target.closest('.m,.sample p,.folio');if(!n)return;sx=e.clientX;sy=e.clientY;stopHold();hold=setTimeout(()=>msgMenu(n),500)});box.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>9)stopHold()});['pointerup','pointercancel','scroll'].forEach(ev=>box.addEventListener(ev,stopHold));box.addEventListener('contextmenu',e=>{let n=e.target.closest('.m,.sample p,.folio');if(n){e.preventDefault();stopHold();msgMenu(n)}});
+  function load(k,v){try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}}function store(k,v){localStorage.setItem(k,JSON.stringify(v))}let libs=load('obs-symbols-v2',{'颜文字':faces,'表情':{'常用':['😀','🥰','🥺','😂','🫶','💗','🌙','✨','🐾','🍀']}}),part='颜文字',group='常用',editing=false;function drawSigns(){let lib=libs[part],items=lib[group];panel('',`<div class="signTabs"></div><nav class="cats"></nav><div class="facegrid opts"></div><small class="tip"></small>`,'faces');let head=sheet.querySelector('header');head.prepend(document.createTextNode('les signes'));function add(root,t,fn){let b=document.createElement('button');b.textContent=t;root.append(b);b.onclick=fn;return b}Object.keys(libs).forEach(s=>add($('.signTabs'),s,()=>{part=s;group='常用';editing=false;drawSigns()}).classList.toggle('sel',s===part));Object.keys(lib).forEach(s=>add($('.cats'),s,()=>{group=s;editing=false;drawSigns()}).classList.toggle('sel',s===group));let grid=$('.opts');add(grid,'＋',()=>{panel('添加'+part,'<input id="newSign" maxlength="100" placeholder="输入后保存"><button class="pick">保存到当前分类</button>','faces');$('#newSign').focus();sheet.querySelector('.pick').onclick=()=>{let f=$('#newSign').value.trim();if(!f)return;if(!items.includes(f))items.unshift(f);store('obs-symbols-v2',libs);editing=false;drawSigns()}});items.forEach(f=>{let cell=document.createElement('div');cell.className='signCell';grid.append(cell);let held=false,timer;let b=add(cell,f,()=>{if(held||editing)return;inp.setRangeText(f,inp.selectionStart,inp.selectionEnd,'end');recent=[f,...recent.filter(x=>x!==f)].slice(0,8);store('obs-faces',recent);dismiss();inp.focus();fit()});function manage(){held=true;editing=true;grid.classList.add('manage');$('.tip').textContent='点右上角 × 删除，点完成退出';done.hidden=false}b.oncontextmenu=e=>{e.preventDefault();manage()};b.onpointerdown=()=>{held=false;timer=setTimeout(manage,480)};b.onpointerup=b.onpointercancel=b.onpointerleave=()=>clearTimeout(timer);let del=add(cell,'×',()=>{items.splice(items.indexOf(f),1);store('obs-symbols-v2',libs);recent=recent.filter(x=>x!==f);store('obs-faces',recent);drawSigns()});del.className='delSign';del.setAttribute('aria-label','删除 '+f)});let done=add(sheet,'完成',()=>{editing=false;drawSigns()});done.hidden=!editing;grid.classList.toggle('manage',editing);$('.tip').textContent=editing?'点右上角 × 删除':'轻点插入 · 长按管理';let used=recent.filter(f=>Object.values(lib).some(a=>a.includes(f)));if(used.length&&!editing){let r=document.createElement('div');r.className='recentSigns';r.textContent='最近　';sheet.append(r);used.forEach(f=>add(r,f,()=>{inp.setRangeText(f,inp.selectionStart,inp.selectionEnd,'end');dismiss();inp.focus();fit()}))}}$('.bicons').children[1].onclick=()=>{editing=false;drawSigns()};
+  let lang='日语',branches=load('obs-branches',[]),packs=load('obs-packs',[]),samples=load('obs-sample-edits',{});function applySamples(){box.querySelectorAll('.sample p,.folio').forEach((n,i)=>{if(i in samples){if(samples[i]===null)n.hidden=true;else n.textContent=samples[i]}})}let originalRender=render;render=function(){originalRender();applySamples()};function archiveView(){panel('工作室 · 会话存档','<div id="archives"></div>');let a=$('#archives');[...packs,...branches].forEach(o=>{let b=document.createElement('button');b.className='pick';b.textContent=o.name;b.onclick=()=>{panel(esc(o.name),'<div style="white-space:pre-wrap">'+esc(o.rows.map(m=>m.t).join('\n\n'))+'</div>')};a.append(b)});if(!a.children.length)a.textContent='暂无存档'}let ab=document.createElement('button');ab.textContent='工作室';tray.append(ab);ab.onclick=archiveView;
+  msgMenu=function(n){let m=n.closest('.m'),idx=m?[...box.querySelectorAll('.m')].indexOf(m):-1,si=[...box.querySelectorAll('.sample p,.folio')].indexOf(n),text=(n.querySelector('.mtext')||n).textContent;panel('','<div class="excerpt"></div><section data-g="取"><button data-do="copy">复制</button><button data-do="voice">系统朗读 · '+lang+'</button><div class="langs"></div></section><section data-g="改"><button data-do="edit">修改原文 · 覆盖此条</button><button data-do="roll">重 roll · 开新分支</button></section><section data-g="移"><button data-do="pack">打包去工作室 · 从这条起</button></section><section data-g="舍"><button data-do="cut">屏蔽 · 剪枝</button><button data-do="del">删除这条</button></section>','msgActions');$('.excerpt').textContent=text;for(let l of ['中文','日语','英语']){let b=document.createElement('button');b.textContent=l;b.classList.toggle('sel',lang===l);$('.langs').append(b);b.onclick=()=>{lang=l;msgMenu(n)}}let arr=idx>=0?hist.slice(idx):[...box.querySelectorAll('.sample p,.folio')].slice(si).filter(el=>!el.hidden).map(el=>({r:'a',t:el.textContent}));sheet.querySelectorAll('[data-do]').forEach(b=>b.onclick=async()=>{switch(b.dataset.do){case 'copy':try{await navigator.clipboard.writeText(text);dismiss()}catch{panel('复制文字','<textarea id="copyT"></textarea>');$('#copyT').value=text;$('#copyT').select()}break;case 'voice':if(!window.speechSynthesis)return toast('当前环境不支持朗读');let u=new SpeechSynthesisUtterance(text);u.lang={'英语':'en-GB','日语':'ja-JP','中文':'zh-CN'}[lang];speechSynthesis.cancel();speechSynthesis.speak(u);dismiss();break;case 'edit':panel('修改原文','<textarea id="editT"></textarea><button class="pick">保存</button>');$('#editT').value=text;sheet.querySelector('.pick').onclick=()=>{let v=$('#editT').value.trim();if(!v||busy)return;if(idx>=0){hist[idx].t=v;saveH()}else{samples[si]=v;store('obs-sample-edits',samples)}render();dismiss()};break;case 'pack':packs.unshift({name:'打包 · '+text.slice(0,14),rows:arr});store('obs-packs',packs);dismiss();toast('已存至 ＋ → 工作室');break;case 'roll':if(idx<0||busy)return toast('请在真实对话中重试');let j=idx;while(j>=0&&hist[j].r!=='u')j--;if(j<0)return toast('没有可重发的提问');branches.unshift({name:'原分支 · '+text.slice(0,14),rows:hist.slice()});store('obs-branches',branches);let q=hist[j].t;hist.splice(j);pending=[];shelf();saveH();render();dismiss();inp.value=q;stage();send();break;default:let cut=b.dataset.do==='cut';if(busy||!confirm(cut?'从这条起剪去后续内容？':'删除这条消息？'))return;if(idx>=0){hist.splice(idx,cut?hist.length:1);pending=pending.filter(p=>hist.some(m=>m.id===p.id));shelf();fit();saveH()}else{for(let k=si;k<(cut?box.querySelectorAll('.sample p,.folio').length:si+1);k++)samples[k]=null;store('obs-sample-edits',samples)}render();dismiss()}})};
+  /* 未接入的通话及用量遥测不提供入口；本地播放器按真实媒体事件显示状态。 */
+let tel=$('.icons [aria-label="电话"]');tel.type='button';tel.style.cssText='display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;border:0;color:var(--ink2);opacity:1';tel.innerHTML='<svg aria-hidden="true" width="24" height="24" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12q0-7 13-7t13 7l-1 2-6-1-1-4q-5-2-10 0l-1 4-6 1z"/><path d="M12 12v2l-6 9v3h20v-3l-6-9v-2"/><circle cx="16" cy="20" r="3.5"/></svg>';tel.onclick=()=>panel('电话','<p>当前会话暂未接入实时通话。</p>');let meter=load('obs-token-v1',{last:null,sum:0,count:0});function paintUsage(){let v=meter.last;$('#capCtx').textContent=v?(v.total===null?'Token · 未报告':v.total.toLocaleString()+' tokens'):'Token 用量'}function recordUsage(u){let n=x=>Number.isSafeInteger(x)&&x>=0?x:null,i=n(u?.prompt_tokens??u?.input_tokens),o=n(u?.completion_tokens??u?.output_tokens),total=n(u?.total_tokens)??(i!==null&&o!==null?i+o:null);meter.last={i,o,total};if(total!==null){meter.sum+=total;meter.count++}try{store('obs-token-v1',meter)}catch{}paintUsage()}paintUsage();$('#capCtx').onclick=()=>{let v=meter.last,fmt=x=>x==null?'未报告':x.toLocaleString();panel('Token 用量', (v?'<p>最近一次回复</p><p>输入：'+fmt(v.i)+'　输出：'+fmt(v.o)+'</p><p>合计：'+fmt(v.total)+'</p>':'<p>还没有新的回复记录。</p>')+'<p>本卡累计：'+fmt(meter.sum)+' tokens（'+meter.count+' 次有总量的回复）</p><small>仅统计启用此功能后接口实际返回的用量。不含未报告的请求，不代表账户余额。</small>')}; $('#ctxBar').parentElement.setAttribute('aria-hidden','true');$('#capPlay').remove();let aud=document.createElement('audio'),srcFile=document.createElement('input'),songURL='';aud.controls=true;aud.hidden=true;srcFile.type='file';srcFile.accept='audio/*';srcFile.hidden=true;let musicBox=$('#music'),choose=document.createElement('button');choose.textContent='选择本地音乐';choose.onclick=()=>srcFile.click();musicBox.onclick=null;musicBox.replaceChildren(choose,aud,srcFile);musicBox.style.flexWrap='wrap';aud.style.maxWidth='100%';srcFile.onchange=()=>{let f=srcFile.files[0];if(!f)return;aud.pause();if(songURL)URL.revokeObjectURL(songURL);songURL=URL.createObjectURL(f);aud.src=songURL;aud.hidden=false;choose.textContent=f.name};aud.onerror=()=>toast('无法播放这个音频文件');$('#chStat').textContent='Falling in the same direction';musicBox.hidden=true;let pill=document.createElement('button');pill.type='button';pill.className='cap act';pill.id='songCap';pill.textContent='♫ music';pill.setAttribute('aria-label','本地音乐');$('.ch-caps').append(pill);let syncSong=()=>{pill.textContent=!songURL?'♫ music':aud.paused?'♫ paused':'♫ playing';let toggle=document.getElementById('obsToggle');if(toggle)toggle.textContent=aud.paused?'播放':'暂停'};aud.onplay=aud.onpause=aud.onended=syncSong;srcFile.addEventListener('change',()=>{if(songURL){syncSong();let name=document.getElementById('obsTrack');if(name)name.textContent=choose.textContent;let t=document.getElementById('obsToggle');if(t)t.disabled=false}});pill.onclick=()=>{panel('本地音乐','<p id="obsTrack"></p><button id="obsPick">选择本地音乐</button><button id="obsToggle"></button>');$('#obsTrack').textContent=songURL?choose.textContent:'尚未选曲';$('#obsPick').onclick=()=>srcFile.click();$('#obsToggle').disabled=!songURL;$('#obsToggle').onclick=()=>aud.paused?aud.play().catch(()=>toast('无法播放这个音频文件')):aud.pause();syncSong()};
+/* 进来直接是会话厅 */
+  chat.style.transition='none';openChat();
+  requestAnimationFrame(function(){requestAnimationFrame(function(){chat.style.transition=''})});
+  $('#btnMoon').onclick=function(){night=!night;mode(night);try{localStorage.setItem('obs-mode',night?'nuit':'jour')}catch(e){}toast(night?'夜间 · la nuit':'日间 · le jour')};
+})();
+</script>
+<style>
+.chat,body.nuit .chat{background:linear-gradient(#f6f5f9d9,#f7f6f9b5 55%,#f8f7fbd6),url('aru-surface://room/asset/resource-0') center/cover}.nuit .chat,body.nuit .chat{background:linear-gradient(#140f1a70,#0c071167),url('aru-surface://room/asset/resource-1') center/cover,#100c13}.chat{--panel:#f6f4f9df;--rim:#ffffffcb}.nuit .chat{--panel:#231d29de;--rim:#ffffff30}.ch-top{display:grid;grid-template-columns:minmax(30px,1fr) auto;align-items:center;gap:6px 10px}.ch-top-row,.music{grid-column:1/-1}.ch-top .who .n{font-family:'Pinyon Script','Snell Roundhand',cursive}.ch-sep{display:none}.ch-prog{margin:0}.ch-caps{padding:0;gap:5px}.cap{padding:2px 8px;font-size:10px}.music{position:relative;margin:0;padding:8px 0 22px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none!important;min-height:53px}.music .a{position:absolute;bottom:3px;left:0;font-style:normal}.music .play{border:0;background:none}.msgs{padding:8px 6% 16px}.m:not(.me){margin-left:5%}.m .mtext{font-size:clamp(14px,3.6vw,17px);line-height:1.9;letter-spacing:.015em}.mday{margin:20px 0}.ch-bot{margin:0 5%;padding-inline:0}.ch-bot textarea{min-width:0}.go{box-shadow:0 1px 5px #0003,inset 0 0 0 3px #aaa6}.go:disabled{opacity:.65}.ch-empty{text-align:left;margin:0;color:var(--ink);font-style:normal;font-family:inherit}.folio{margin:20px 0 10px;padding:17px 15px;border:1px solid var(--rim);border-radius:4px 14px 4px 4px;background:var(--glass);font-size:13px;line-height:1.9}.sup{display:block;font:italic 11px Georgia,serif;color:var(--ink3);margin-bottom:10px}.sample{margin:0 4% 20px;font-size:15px;line-height:2}.sample p{margin:7px 0}.sample small{font:italic 11px Georgia;color:var(--ink3)}#shade{position:absolute;inset:0;z-index:5;background:#37303b13;display:grid;place-items:center}#shade[hidden],#tray[hidden]{display:none}#sheet,#tray{background:var(--panel);backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);border:1px solid var(--rim);border-radius:13px;color:var(--ink);box-shadow:0 6px 28px #19132212}#sheet{width:84%;padding:18px;max-height:75%;overflow:auto}#sheet header{display:flex;justify-content:space-between;align-items:center;font:italic 19px Georgia;margin-bottom:10px}#sheet button,#tray button{padding:8px 12px}#sheet .pick{display:block;width:100%;border-top:1px solid var(--line);text-align:left;font-size:14px}#shade.models{align-items:start;justify-items:end;padding:calc(90px + var(--safe-t)) 18px 0}#shade.models #sheet{width:52%;padding:10px}.disc{display:flex;align-items:center;gap:12px;margin:20px 0}.cover{width:50px;height:50px;border-radius:7px;background:linear-gradient(135deg,#e3e0e7,#454151)}#tray{margin:6px 5%;padding:5px;text-align:center;font-size:13px}.bicons button{width:25px;height:35px}.m .voice .wave span{animation:none}@media(prefers-reduced-motion:reduce){.chat *{animation:none!important;transition:none!important}}
+#chat .m .mtext,#chat .sample{font-size:clamp(13px,3.25vw,15px);line-height:1.9}#chat .folio{font-size:12px}#chat .ch-bot textarea{font-size:14px}#tray{display:grid;grid-template-columns:repeat(4,1fr);background:transparent;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}#shade.faces{align-items:end;padding-bottom:calc(56px + var(--safe-b))}#shade.faces #sheet{width:92%;padding:12px;font-size:12px}.cats{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);margin-bottom:10px}#sheet .cats button{padding:6px 2px}.sel{border-bottom:1px solid currentColor}.facegrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0;color:var(--ink2)}#sheet .facegrid button{border:1px solid var(--line);border-radius:6px;padding:9px 2px;font-size:12px;overflow-wrap:anywhere}.choices{padding-top:10px;border-top:1px solid var(--line)}#sheet label{display:block;font-size:12px;margin:10px 0}#sheet label input{display:block;width:100%;padding:8px;border:1px solid var(--line);background:var(--glass);color:var(--ink);margin-top:3px}#capModel{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#toast{z-index:35}#chat .ch-top{padding-top:calc(var(--safe-t) + 2px);row-gap:2px}#chat .ch-top-row{padding-bottom:0}#chat .music{min-height:32px;padding:0;gap:6px}#chat .music .a{display:none}#chat .ch-top .who .n{font-size:21px}#chat .ch-top .who .s{font-size:10px}#chat .ch-bot{padding:2px 0 calc(2px + var(--safe-b));min-height:0}#chat .bicons button{height:32px}#tray{grid-template-columns:repeat(5,1fr)}.signTabs{display:flex;justify-content:center;gap:12px}.signCell{position:relative;min-width:0}.signCell>button:first-child{width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#sheet .facegrid button.delSign{appearance:none;display:none;position:absolute;right:-4px;top:-6px;margin:0;padding:0;box-sizing:border-box;width:19px;height:19px;border:none;border-radius:50%;background:#a9515d;color:white;font-size:0;z-index:1}#sheet .facegrid.manage button.delSign{display:block}#sheet .delSign::before,#sheet .delSign::after{content:'';position:absolute;left:50%;top:50%;width:9px;height:1.5px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg);pointer-events:none}#sheet .delSign::after{transform:translate(-50%,-50%) rotate(-45deg)}.opts{row-gap:13px}.recentSigns{font-size:11px}.msgActions{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}#shade.msgActions #sheet{width:79%;padding:0;background:var(--glass);border-radius:15px;box-shadow:0 14px 35px #201a3022}.msgActions header{display:none!important}.excerpt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-indent:1em;color:var(--ink3);font-style:italic;font-size:12px;padding:10px 15px}.msgActions section{position:relative;padding:8px 10px 8px 38px;border-top:1px solid var(--line)}.msgActions section:before{content:attr(data-g);position:absolute;left:14px;top:17px;font-size:11px;color:var(--ink4)}#sheet [data-do]{display:block;padding:8px 4px;font-size:14px}.langs button{font-size:12px;color:var(--ink3)}.langs .sel{border:1px solid var(--line);border-radius:18px}.msgActions [data-do=del]{color:#ab717d}#editT,#copyT,#newSign{width:100%;padding:8px;background:var(--glass);color:var(--ink);border:1px solid var(--line)}#editT{min-height:100px}#shade:is(.attachments,.faces){background:transparent}#shade:is(.attachments,.faces) #sheet{background:rgba(252,250,255,.13);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);border-color:rgba(125,117,135,.28);box-shadow:0 4px 16px #201a3010}body.nuit #shade:is(.attachments,.faces) #sheet{background:rgba(30,23,34,.11);border-color:rgba(242,235,250,.23)}#chat .bicons button:nth-child(2){font-size:0;position:relative;isolation:auto}#chat .bicons button:nth-child(2)::after{content:'';position:absolute;width:21px;height:21px;left:50%;top:50%;transform:translate(-50%,-50%);background:url('aru-surface://room/asset/resource-2') center/122% auto no-repeat;mix-blend-mode:multiply;pointer-events:none}body.nuit #chat .bicons button:nth-child(2)::after{filter:invert(1);mix-blend-mode:screen}#chat #chClear{position:relative;background:transparent;color:transparent}#chat #chClear svg{visibility:hidden}#chat #chClear::after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:23px;height:23px;background:transparent url('aru-surface://room/asset/resource-3') center/cover no-repeat;border:0;border-radius:0;pointer-events:none;mix-blend-mode:multiply}body.nuit #chat #chClear::after{filter:invert(1);mix-blend-mode:screen}#chat .sample p,#chat .mtext,#chat .folio,#chat .music .t{font-family:'Obs Local MN','Observatoire ZhiSong','Songti SC',serif}#chat #tray,#chat #tray button{background:transparent!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#chat #tray{border-color:rgba(120,115,130,.12);grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:5px 0 8px}#tray button{display:grid;justify-items:center;align-content:center;gap:5px;padding:6px 0;font-size:12px;letter-spacing:.1em}#tray button:before{content:'';width:29px;height:27px;background:var(--motif) center/contain no-repeat;mix-blend-mode:multiply}body.nuit #tray button:before{filter:invert(1);mix-blend-mode:screen}#tray button:nth-child(1){--motif:url('aru-surface://room/asset/resource-4')}#tray button:nth-child(2){--motif:url('aru-surface://room/asset/resource-5')}#tray button:nth-child(3){--motif:url('aru-surface://room/asset/resource-6')}#tray button:nth-child(3):before{background-size:115% auto;filter:contrast(1.3)}#tray button:nth-child(4){--motif:url('aru-surface://room/asset/resource-7')}#chat #tray button:before{background-size:contain;filter:url(#inkAlpha);mix-blend-mode:normal}body.nuit #chat #tray button:before{filter:url(#inkAlpha) invert(1)}#draftShelf:not([hidden]){display:flex;flex-direction:column;align-items:flex-end;gap:4px;max-height:19vh;overflow:auto;padding:5px 10px;flex-shrink:0}#draftShelf button{max-width:80%;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:14px;padding:5px 10px}#stash{font:inherit;font-size:12px;color:var(--ink2);background:none;border:0;white-space:nowrap}#chGo{position:relative}#chGo:not([data-count=''])::after{content:attr(data-count);position:absolute;right:-2px;top:-4px;font:10px sans-serif;background:var(--ink);color:var(--glass);border-radius:12px;padding:2px 4px}#chat .ch-bot :is(#stash,#chGo){position:static;display:grid;place-items:center;flex:0 0 32px;width:32px;height:36px;padding:0;border:none;background:transparent;color:var(--ink);box-shadow:none}#chat .ch-bot :is(#stash,#chGo) svg{width:19px!important;height:19px!important;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#chat .ch-bot :is(#stash,#chGo):disabled{opacity:.32}#chat .ch-bot :is(#stash,#chGo)[hidden]{display:none!important}#chat #msgs .m{box-sizing:border-box;display:flex;flex-direction:column;align-items:flex-start;width:fit-content;min-width:0;max-width:76%;gap:0;align-self:flex-start;margin:12px auto 16px 0;padding:0;background:none;border:0}#chat #msgs .m.me{align-items:flex-end;align-self:flex-end;margin-left:auto;margin-right:0}#chat #msgs .m>.mtime{position:static;align-self:flex-end;text-align:right;margin:0 1px 3px;padding:0;height:11px;width:0;min-width:0;display:flex;justify-content:flex-end;white-space:nowrap;overflow:visible;font:italic 9px/11px Georgia,serif;letter-spacing:.03em;color:var(--ink3);opacity:.9}#chat #msgs .m>.mbub{box-sizing:border-box;width:fit-content;min-width:0;min-height:0;max-width:100%;padding:6px 11px;border-radius:12px 12px 3px 12px;background:rgba(249,248,250,.09);-webkit-backdrop-filter:none;backdrop-filter:none;border:1px solid rgba(111,106,117,.09);box-shadow:none}#chat #msgs .m:not(.me)>.mbub{background:rgba(255,255,255,.03);border-color:transparent;backdrop-filter:none}#chat #msgs .m.me>.mbub{-webkit-backdrop-filter:blur(1.5px);backdrop-filter:blur(1.5px)}body.nuit #chat #msgs .mbub .mtext{color:#e9e5df!important;text-shadow:none!important}#chat #msgs .mbub .mtext{color:#46434a;font-family:Georgia,'Songti SC','Noto Serif CJK SC',serif;font-size:13px;line-height:1.5;letter-spacing:.01em;text-align:left;padding:0;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}#chat #msgs .mbub::before,#chat #msgs .mbub::after{display:none}</style><script>(()=>{let status='检测中',family='Obs Local MN',dbp=new Promise((ok,no)=>{let r=indexedDB.open('obs-fonts',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});async function storage(mode,data){let db=await dbp;return new Promise((ok,no)=>{let t=db.transaction('files',mode),s=t.objectStore('files'),r=data?s.put(data,'MN'):s.get('MN');t.oncomplete=()=>ok(r.result);t.onabort=t.onerror=()=>no(t.error)})}async function apply(buf){let f=await new FontFace(family,buf).load();document.fonts.add(f);document.body.style.fontFamily="'Obs Local MN','Observatoire ZhiSong',serif"}async function check(){try{let buf=await storage('readonly');if(buf){await apply(buf);return '已载入本地字体'}}catch{}try{let fs=await document.fonts.load('16px "Observatoire ZhiSong"','八小时');if(fs.length)return '霞鹜致宋 MN 已载入'}catch{}return '在线字体未载入，正在用备用字体'}let b=document.createElement('button');b.textContent='字｜字体';let file=document.createElement('input');file.type='file';file.accept='.ttf';file.hidden=true;document.body.append(file);b.onclick=()=>{if(confirm(status+'。\n要从「文件」选择 LXGWZhiSongMN.ttf 吗？'))file.click()};file.onchange=async()=>{let f=file.files[0];if(!f)return;try{if(f.name.toLowerCase()!=='lxgwzhisongmn.ttf')throw Error('请选择 LXGWZhiSongMN.ttf');let buf=await f.arrayBuffer();await apply(buf);status='已载入本地字体';try{await storage('readwrite',buf);status+='，下次打开仍可用'}catch{status+='（仅本次有效）'}alert(status)}catch(e){alert(e.message)}file.value=''};check().then(v=>{if(status==='检测中')status=v})})();</script><style>#shade,#shade.msgActions{background:transparent!important;backdrop-filter:none;-webkit-backdrop-filter:none}#shade #sheet,#chat #tray{background:rgba(251,249,253,.19)!important;border:1px solid rgba(170,162,179,.38);-webkit-backdrop-filter:blur(3px)!important;backdrop-filter:blur(3px)!important;box-shadow:0 3px 14px #24193010!important}body.nuit #shade #sheet,body.nuit #chat #tray{background:rgba(28,22,34,.23)!important}#shade.capDrop #sheet{position:absolute;box-sizing:border-box;right:var(--cap-right);top:var(--cap-top);width:clamp(215px,50%,330px);max-width:calc(100% - 20px);max-height:calc(100% - var(--cap-top) - 12px);padding:12px 14px;margin:0;overflow:auto}#sheet input{box-sizing:border-box}</style><script>(()=>{let s=document.querySelector('#shade'),c=document.querySelector('.ch-caps');if(!s||!c)return;function place(){let a=c.getBoundingClientRect(),b=s.getBoundingClientRect();s.style.setProperty('--cap-top',Math.max(6,a.bottom-b.top+7)+'px');s.style.setProperty('--cap-right',Math.max(10,b.right-a.right)+'px')}document.addEventListener('click',e=>{if(e.target.closest('#capCtx,#capModel,#songCap')&&!s.hidden){s.classList.add('capDrop');place()}},false);new MutationObserver(()=>{if(s.hidden)s.classList.remove('capDrop')}).observe(s,{attributes:true,attributeFilter:['hidden']});window.addEventListener('resize',()=>{if(!s.hidden)place()})})();</script><style>#chat #music[hidden]{display:none!important}#chat .ch-top{grid-template-columns:minmax(15px,1fr) auto;gap:9px 10px;padding-bottom:7px}#chat .ch-top-row{grid-column:1/-1;align-items:center}#chat .who .n{font-size:clamp(24px,6vw,31px);line-height:1.08}#chat .who .nl{opacity:.62}#chat #chStat{font:italic 12px/1.3 'Snell Roundhand',Georgia,serif;opacity:.7}#chat .ch-prog{display:block;width:100%;height:1px;background:linear-gradient(90deg,currentColor 0 45%,transparent 96%);opacity:.38;margin:0}#chat .ch-caps{display:flex;align-items:center;justify-content:flex-end;gap:5px;min-width:0}#chat .ch-caps .cap{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;white-space:nowrap;font:11px/1.25 Georgia,'Songti SC',serif;padding:3px 8px;border:1px solid var(--line);border-radius:99px;color:var(--ink2);background:transparent}#chat #capModel{display:block;max-width:clamp(64px,23vw,115px);text-align:center}#obsTrack{overflow-wrap:anywhere}</style><style>#chat #tray,body.nuit #chat #tray{position:absolute;left:5%;right:5%;top:var(--tray-y);z-index:3;margin:0;background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:blur(1px)!important;backdrop-filter:blur(1px)!important}#chat #tray button{background:transparent!important}#chat #tray[hidden]{display:none!important}</style><script>(()=>{const t=document.querySelector('#tray'),h=document.querySelector('#chat .ch-top');function place(){const p=t.offsetParent;if(p)t.style.setProperty('--tray-y',(h.getBoundingClientRect().bottom-p.getBoundingClientRect().top+5)+'px')}new ResizeObserver(place).observe(h);new MutationObserver(place).observe(t,{attributes:true,attributeFilter:['hidden']});place()})()</script><style>#page:has(#work:not([hidden])){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}#page #work section{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(250,248,245,.77)}body.nuit #page #work section{background:rgba(33,32,35,.74)}body.nuit.atNight #chat #msgs .m>.mbub{background:rgba(36,34,36,.67);backdrop-filter:none;-webkit-backdrop-filter:none}#chat #msgs .mbub .mtext{font-family:'Obs Local MN','Observatoire ZhiSong','Songti SC',serif}</style><style>body #app #page.show:has(#work:not([hidden])){background:transparent!important;opacity:1!important}#app:has(#page.show #work:not([hidden])) :is(#scroll,#nav){visibility:hidden!important;pointer-events:none!important}</style></body></html>
