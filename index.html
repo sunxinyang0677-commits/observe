@@ -401,7 +401,7 @@ body.nuit .ch-bot .go{background:rgba(255,255,255,.08);border-color:rgba(255,255
     reveils:['Réveils','唤起'],rapports:['Rapports','日报'],reglages:['Réglages','设置'],
     lettres:['Lettres','信件'],journal:['Journal','日志']};
   var page=$('#page');
-  function open(k){if(k==='salon'){openChat();return}var x=P[k];if(!x)return;$('#work').hidden=k!=='reglages';$('#pE').style.display=k==='reglages'?'none':'';$('#pT').textContent=x[0];$('#pZ').textContent=x[1];page.scrollTop=0;page.classList.add('show')}
+  function open(k){if (k === 'bibliotheque') { location.assign('https://obser.47.251.114.111.sslip.io/'); return; }if(k==='salon'){openChat();return}var x=P[k];if(!x)return;$('#work').hidden=k!=='reglages';$('#pE').style.display=k==='reglages'?'none':'';$('#pT').textContent=x[0];$('#pZ').textContent=x[1];page.scrollTop=0;page.classList.add('show')}
   function close(){page.classList.remove('show');setTab('carte')}
   $('#back').onclick=close;
   document.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){open(b.dataset.go)}});
